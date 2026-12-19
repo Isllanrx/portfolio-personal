@@ -1,7 +1,7 @@
 'use client'
 import type { Dictionary } from '@/i18n/get-dictionary'
 import { useId, useState } from 'react'
-import { Award, ChevronDown, Clock, ExternalLink } from 'lucide-react'
+import { Award, ChevronDown, Clock, ExternalLink, Lightbulb } from 'lucide-react'
 import { tiltGlareStyle, useTilt } from '@/shared/hooks/use-tilt'
 
 interface Cert {
@@ -49,14 +49,15 @@ function CertificationCard({ cert, t }: { cert: Cert; t: Dictionary }) {
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2 [transform:translateZ(14px)]">
+          <div className="flex items-center justify-end gap-2 [transform:translateZ(14px)]">
             <button
               type="button"
               aria-expanded={open}
               aria-controls={panelId}
               onClick={() => setOpen((value) => !value)}
-              className="flex h-8 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="flex h-8 items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary/20 aria-expanded:bg-primary/20 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
+              <Lightbulb className="size-3.5" aria-hidden="true" />
               {t.certifications.learnedLabel}
               <ChevronDown className={`size-3.5 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
             </button>
