@@ -17,13 +17,7 @@ export async function generateMetadata({
   return {
     title: dict.nav.certifications,
     alternates: {
-      canonical: `/${locale}/certifications`,
-      languages: {
-        'pt-BR': `/pt/certifications`,
-        'en-US': `/en/certifications`,
-        'es-ES': `/es/certifications`,
-        'x-default': `/pt/certifications`,
-      },
+      canonical: '/certifications',
     },
   }
 }
