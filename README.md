@@ -1,109 +1,71 @@
 # Isllan Toso | Portfolio
 
-Modern, high-performance personal portfolio built with Next.js 16, React 19, and Tailwind CSS 4. Designed for speed, accessibility, and seamless user experience.
+Personal portfolio of a Python backend developer, live at [isllan.dev](https://isllan.dev). Next.js 16 renders the pages, a single three.js scene draws the 3D layer behind them, and a Rust engine compiled to WebAssembly does the heavy work in the browser.
 
----
+## What is inside
 
-## Architecture Overview
+- **One 3D scene for the whole site.** A fixed WebGL canvas anchors formations to page sections: a particle flow field in the hero, a graph of the production stack, a helix that follows the active role in the experience timeline, and a background field that tilts and speeds up with scroll. Both particle systems are simulated in Rust/WASM.
+- **Engineering Playground** (`/playground`):
+  - **Data pipeline.** A one million row CSV, or your own file up to 64 MB, goes through Bronze, Silver and Gold in Rust/WASM. It renders as a 3D point cloud with axis scales, grid walls, floor shadow, point inspection and front, top and side camera views. Nothing leaves the browser.
+  - **Benchmark.** The same flow field in JavaScript and Rust/WASM, measured live on the visitor's device.
+- **SIMD128.** The engine ships as two builds: `engine.wasm` (scalar) and `engine-simd.wasm`, which processes four particles per instruction. The client loads the SIMD build when `WebAssembly.validate` accepts it, and both produce bit-identical results.
+- **Clean URLs in three languages.** Portuguese, English and Spanish are served from the same paths. The proxy picks the language from the `NEXT_LOCALE` cookie or `Accept-Language`, and legacy `/pt`, `/en` and `/es` links redirect with a 308.
+- **Machine-readable profile.** `llms.txt`, `agents.txt`, the sitemap and the JSON-LD (Person, WebSite, ProfilePage and the project list) are generated from the same data the pages use.
 
-This project follows a feature-based architecture (Vertical Slicing), separating concerns into modular features and a shared infrastructure layer.
+## Stack
 
-```mermaid
-graph TD
-    App[app/ - Routing & Layouts] --> Features[features/ - Domain Sections]
-    App --> Shared[shared/ - Core Infrastructure]
-    
-    subgraph Features
-        Hero[hero]
-        Projects[projects]
-        Experience[experience]
-        Trust[trust]
-    end
-    
-    subgraph Shared
-        UI[shared/ui - Atomic Components]
-        Lib[shared/lib - Utils & i18n]
-        Hooks[shared/hooks - Logic]
-        Layout[shared/layout - Global UI]
-    end
-    
-    subgraph Localization
-        Dict[shared/lib/i18n/translations.ts]
-        Loader[i18n/get-dictionary.ts]
-    end
+| Area | Tools |
+|---|---|
+| App | Next.js 16 (App Router, Cache Components), React 19, TypeScript strict |
+| Styling | Tailwind CSS 4, Framer Motion (`m` + `LazyMotion`) |
+| 3D | three.js (WebGL, EffectComposer bloom) |
+| Engine | Rust 2021, `cdylib` for `wasm32-unknown-unknown`, no wasm-bindgen |
+| Hosting | Vercel, with Vercel Analytics |
 
-    Features --> Shared
-    App --> Loader
-    Loader --> Dict
-```
-
----
-
-## Tech Stack
-
-- Framework: [Next.js 16](https://nextjs.org/) (App Router)
-- Library: [React 19](https://react.dev/)
-- Styling: [Tailwind CSS 4.2+](https://tailwindcss.com/)
-- Animations: [Framer Motion 12](https://www.framer.com/motion/)
-- Internationalization: Dictionary-based i18n (i18n/get-dictionary.ts)
-- Components: Radix UI & shadcn/ui
-- Icons: Lucide React
-- Deployment: [Vercel](https://vercel.com)
-
-## Project Structure
+## Structure
 
 ```text
-├── app/              # Next.js App Router (Layouts, Pages, Globals)
-├── features/         # Verticalized feature-based sections (Hero, Projects, etc.)
-├── shared/           # Reusable components and logic
-│   ├── layout/       # Shared Header, Footer, etc.
-│   ├── ui/           # Atomic UI components (shadcn/ui style)
-│   ├── lib/          # Utilities and core business logic
-│   └── hooks/        # Custom React hooks
-├── i18n/             # Localization dictionary loader
-├── public/           # Static assets (images, icons)
-└── styles/           # Global styles
+app/                  routes, root layout, proxy-driven locale routing, robots, sitemap, llms.txt, agents.txt
+features/             one folder per page section (hero, projects, experience, playground, scene, ...)
+shared/engine/        WASM loader and flow sources (Rust or JavaScript)
+shared/three/         renderer, stage, effects and reusable point systems
+shared/lib/i18n/      dictionaries in locales/{pt,en,es}.ts
+wasm/engine/          Rust crate: CSV pipeline, flow field, SIMD noise
+scripts/build-wasm.mjs  builds both engine variants into public/wasm/
+public/wasm/          prebuilt engine.wasm and engine-simd.wasm
 ```
 
-## Getting Started
+## Running locally
 
-### 1. Prerequisites
-Ensure you have Node.js 20+ and npm (or pnpm/yarn) installed.
+Requires Node.js 22+.
 
-### 2. Installation
 ```bash
-npm install
+pnpm install
+pnpm dev
 ```
 
-### 3. Development
+Open http://localhost:3000. Production check:
+
 ```bash
-npm run dev
+pnpm lint
+pnpm build
+pnpm start
 ```
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
 
-### 4. Build
+The `.wasm` files are committed, so Rust is only needed to change the engine. With the `wasm32-unknown-unknown` target installed:
+
 ```bash
-npm run build
-npm run start
+rustup target add wasm32-unknown-unknown
+node scripts/build-wasm.mjs
 ```
 
-## Localization (i18n)
+## Conventions
 
-This project uses a dictionary-based i18n system.
-1. Translation data is in shared/lib/i18n/translations.ts.
-2. Components receive a dict prop with the necessary strings.
-3. Server components use getDictionary(locale) from i18n/get-dictionary.ts.
-
-## Styling
-
-We use Tailwind CSS 4, which leverages modern CSS features. Global variables and base styles are located in app/globals.css.
-
----
-
-## Contributing
-
-This project is personal, but feel free to fork and adapt it for your own use. If you find any bugs or have suggestions, open an issue!
+- New UI strings go into all three files in `shared/lib/i18n/locales/` with identical keys; the `Dictionary` type fails the build if they diverge.
+- Import `m` from Framer Motion, never `motion`, because `LazyMotion strict` throws.
+- Motion respects `prefers-reduced-motion`: the 3D scene renders a still frame and the playground skips camera moves.
+- `npm run build` is the type gate; `ignoreBuildErrors` stays off.
 
 ## License
 
-[MIT](./LICENSE) © Isllan Toso Pereira
+MIT © Isllan Toso Pereira
