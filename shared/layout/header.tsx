@@ -1,23 +1,30 @@
 'use client'
 import type { Dictionary } from '@/i18n/get-dictionary'
-import { AnimatePresence, m } from 'framer-motion'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { X, Sun, Moon, Globe } from 'lucide-react'
+import { X, Sun, Moon, Globe, ArrowUpRight } from 'lucide-react'
+import { Github, Linkedin } from '@/shared/ui/brand-icons'
 import { useTheme } from '@/shared/theme-provider'
 import { type Locale } from '@/lib/i18n/translations'
+import { LOCALE_COOKIE, PROFILES } from '@/shared/lib/site'
 import { useRouter, usePathname } from 'next/navigation'
 
 const locales: Locale[] = ['pt', 'en', 'es']
 
+const subscribeNoop = () => () => {}
+
 export function Header({ dict: t, locale }: { dict: Dictionary, locale: string }) {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const [mounted, setMounted] = useState(false)
+  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false)
   const { theme, setTheme } = useTheme()
   const router = useRouter()
   const pathname = usePathname()
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const drawerRef = useRef<HTMLDivElement>(null)
+  const wasOpen = useRef(false)
 
   const toggleTheme = () => {
     setTheme(theme === 'dark' ? 'light' : 'dark')
@@ -26,15 +33,13 @@ export function Header({ dict: t, locale }: { dict: Dictionary, locale: string }
   const cycleLocale = () => {
     const idx = locales.indexOf(locale as Locale)
     const next = locales[(idx + 1) % locales.length]
-    const segments = pathname.split('/')
-    segments[1] = next
-    router.push(segments.join('/'), { scroll: false })
+    document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`
+    router.refresh()
   }
 
-  const isHome = pathname === `/${locale}` || pathname === `/${locale}/`
+  const isHome = pathname === '/' || pathname === `/${locale}` || pathname === `/${locale}/`
 
   const handleLogoClick = (e: React.MouseEvent) => {
-    // Na home apenas rola ao topo; fora dela deixa o Link navegar normalmente
     if (isHome) {
       e.preventDefault()
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -42,10 +47,8 @@ export function Header({ dict: t, locale }: { dict: Dictionary, locale: string }
   }
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true)
     const handleScroll = () => setIsScrolled(window.scrollY > 50)
-    handleScroll() // sincroniza no mount — após troca de idioma o header remonta e precisa recalcular
+    handleScroll()
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
@@ -55,22 +58,58 @@ export function Header({ dict: t, locale }: { dict: Dictionary, locale: string }
     return () => { document.body.style.overflow = '' }
   }, [isMobileMenuOpen])
 
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      wasOpen.current = true
+      const frame = requestAnimationFrame(() => closeRef.current?.focus())
+      return () => cancelAnimationFrame(frame)
+    } else if (wasOpen.current) {
+      wasOpen.current = false
+      toggleRef.current?.focus()
+    }
+  }, [isMobileMenuOpen])
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMobileMenuOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [isMobileMenuOpen])
+
+  const trapFocus = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'Tab' || !drawerRef.current) return
+    const focusable = drawerRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')
+    if (focusable.length === 0) return
+    const first = focusable[0]
+    const last = focusable[focusable.length - 1]
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault()
+      last.focus()
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault()
+      first.focus()
+    }
+  }
+
   const navItems = [
-    { label: t.nav.projects, href: isHome ? '#projects' : `/${locale}#projects` },
-    { label: t.nav.certifications, href: `/${locale}/certifications` },
-    { label: t.nav.contact, href: isHome ? '#contact' : `/${locale}#contact` },
+    { label: t.nav.projects, href: isHome ? '#projects' : '/#projects' },
+    { label: t.nav.playground, href: '/playground' },
+    { label: t.nav.certifications, href: '/certifications' },
+    { label: t.nav.contact, href: isHome ? '#contact' : '/#contact' },
   ]
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
         isScrolled
-          ? 'bg-background/80 backdrop-blur-lg border-b border-border'
+          ? 'bg-background/80 backdrop-blur-xl backdrop-saturate-150 border-b border-border/60'
           : 'bg-transparent'
       }`}
     >
       <nav className="max-w-6xl mx-auto px-6 md:px-12 lg:px-24 py-4 flex items-center justify-between">
-        <Link href={`/${locale}`} onClick={handleLogoClick} className="flex items-center gap-2 group">
+        <Link href="/" onClick={handleLogoClick} className="flex items-center gap-2 group">
           <div className="relative w-10 h-10 transition-transform duration-300 group-hover:scale-110">
             <Image
               src="/logo.webp"
@@ -86,7 +125,6 @@ export function Header({ dict: t, locale }: { dict: Dictionary, locale: string }
           </span>
         </Link>
 
-        {/* Desktop Navigation */}
         <div className="hidden md:flex items-center gap-2">
           <ul className="flex items-center gap-0.5">
             {navItems.map((item) => (
@@ -124,113 +162,142 @@ export function Header({ dict: t, locale }: { dict: Dictionary, locale: string }
           </div>
         </div>
 
-        {/* Mobile Controls */}
-        <div className="md:hidden flex items-center gap-2">
+        <div className="md:hidden flex items-center">
           <button
-            className="p-2 rounded-lg hover:bg-secondary transition-colors"
-            onClick={toggleTheme}
-            aria-label="Toggle theme"
-          >
-            {mounted && theme === 'dark'
-              ? <Moon className="w-5 h-5" />
-              : <Sun className="w-5 h-5" />
-            }
-          </button>
-
-          <button
-            className="p-2 rounded-lg hover:bg-secondary transition-colors flex items-center gap-1.5"
-            onClick={cycleLocale}
-            aria-label={t.language.label}
-          >
-            <Globe className="w-5 h-5" />
-            <span className="text-sm font-bold uppercase">{locale}</span>
-          </button>
-
-          <button
-            className="p-2 -mr-2 flex items-center justify-center"
+            ref={toggleRef}
+            className="-mr-2 grid size-11 place-items-center rounded-lg"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label={isMobileMenuOpen ? t.nav.closeMenu : t.nav.openMenu}
             aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-menu"
           >
             <span className="relative block w-5 h-4" aria-hidden="true">
-              <m.span
-                className="absolute left-0 top-0 h-0.5 w-5 rounded-full bg-foreground"
-                animate={isMobileMenuOpen ? { rotate: 45, y: 7 } : { rotate: 0, y: 0 }}
-                transition={{ duration: 0.3, ease: 'easeInOut' }}
+              <span
+                className={`absolute left-0 top-0 h-0.5 w-5 rounded-full bg-foreground transition-transform duration-300 motion-reduce:transition-none ${
+                  isMobileMenuOpen ? 'translate-y-[7px] rotate-45' : ''
+                }`}
               />
-              <m.span
-                className="absolute left-0 top-[7px] h-0.5 w-5 rounded-full bg-foreground"
-                animate={isMobileMenuOpen ? { opacity: 0, x: -8 } : { opacity: 1, x: 0 }}
-                transition={{ duration: 0.2, ease: 'easeInOut' }}
+              <span
+                className={`absolute left-0 top-[7px] h-0.5 w-5 rounded-full bg-foreground transition-opacity duration-200 motion-reduce:transition-none ${
+                  isMobileMenuOpen ? 'opacity-0' : 'opacity-100'
+                }`}
               />
-              <m.span
-                className="absolute left-0 bottom-0 h-0.5 w-5 rounded-full bg-foreground"
-                animate={isMobileMenuOpen ? { rotate: -45, y: -7 } : { rotate: 0, y: 0 }}
-                transition={{ duration: 0.3, ease: 'easeInOut' }}
+              <span
+                className={`absolute left-0 bottom-0 h-0.5 w-5 rounded-full bg-foreground transition-transform duration-300 motion-reduce:transition-none ${
+                  isMobileMenuOpen ? '-translate-y-[7px] -rotate-45' : ''
+                }`}
               />
             </span>
           </button>
         </div>
       </nav>
 
-      {/* Mobile Menu — drawer lateral direito */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <>
-            <m.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="md:hidden fixed inset-0 z-40 bg-background/60 backdrop-blur-sm"
-              onClick={() => setIsMobileMenuOpen(false)}
-              aria-hidden="true"
-            />
+      <div
+        className={`md:hidden fixed inset-0 z-40 bg-background/60 backdrop-blur-sm transition-opacity duration-300 motion-reduce:transition-none ${
+          isMobileMenuOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
+        }`}
+        onClick={() => setIsMobileMenuOpen(false)}
+        aria-hidden="true"
+      />
 
-            <m.div
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-              className="md:hidden fixed top-0 right-0 z-50 h-[100dvh] w-72 max-w-[80vw] bg-background border-l border-border shadow-2xl flex flex-col"
-              role="dialog"
-              aria-modal="true"
-            >
-              <div className="flex items-center justify-between px-6 h-[72px] border-b border-border">
-                <span className="font-bold text-lg tracking-tighter">
-                  isllan<span className="text-muted-foreground">.dev</span>
-                </span>
-                <button
-                  className="p-2 -mr-2 rounded-lg hover:bg-secondary transition-colors"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  aria-label={t.nav.closeMenu}
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
+      <div
+        id="mobile-menu"
+        ref={drawerRef}
+        onKeyDown={trapFocus}
+        inert={!isMobileMenuOpen}
+        className={`md:hidden fixed top-0 right-0 z-50 flex h-[100dvh] w-[min(22rem,88vw)] flex-col border-l border-border bg-background/95 shadow-2xl backdrop-blur-xl transition-[transform,visibility] duration-300 ease-out motion-reduce:transition-none ${
+          isMobileMenuOpen ? 'visible translate-x-0' : 'invisible translate-x-full'
+        }`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.nav.openMenu}
+      >
+        <div className="flex h-[72px] items-center justify-between border-b border-border px-6">
+          <span className="text-lg font-bold tracking-tighter">
+            isllan<span className="text-muted-foreground">.dev</span>
+          </span>
+          <button
+            ref={closeRef}
+            className="-mr-2 grid size-11 place-items-center rounded-lg transition-colors hover:bg-secondary"
+            onClick={() => setIsMobileMenuOpen(false)}
+            aria-label={t.nav.closeMenu}
+          >
+            <X className="size-5" />
+          </button>
+        </div>
 
-              <ul className="flex flex-col gap-1 px-4 py-6">
-                {navItems.map((item, i) => (
-                  <m.li
-                    key={item.href}
-                    initial={{ opacity: 0, x: 24 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.15 + i * 0.07, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        <nav aria-label={t.nav.openMenu} className="flex-1 overflow-y-auto px-6 py-4">
+          <ol>
+            {navItems.map((item, index) => {
+              const current = item.href === pathname
+              return (
+                <li key={item.href} className="border-b border-border/60 last:border-b-0">
+                  <Link
+                    href={item.href}
+                    aria-current={current ? 'page' : undefined}
+                    className={`group flex min-h-16 items-center gap-4 py-3 transition-colors ${
+                      current ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                    onClick={() => setIsMobileMenuOpen(false)}
                   >
-                    <Link
-                      href={item.href}
-                      className="block px-4 py-3 rounded-lg text-sm font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                    >
-                      {item.label}
-                    </Link>
-                  </m.li>
-                ))}
-              </ul>
-            </m.div>
-          </>
-        )}
-      </AnimatePresence>
+                    <span className="w-6 font-mono text-xs tabular-nums text-primary">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <span className="flex-1 text-2xl font-semibold tracking-tight">{item.label}</span>
+                    <ArrowUpRight
+                      className={`size-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 ${
+                        current ? 'text-primary' : 'text-muted-foreground/60'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </li>
+              )
+            })}
+          </ol>
+        </nav>
+
+        <div className="border-t border-border px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5">
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border text-sm font-semibold transition-colors hover:bg-secondary"
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+            >
+              {mounted && theme === 'dark' ? <Moon className="size-4" /> : <Sun className="size-4" />}
+              <span className="font-mono text-xs uppercase">{mounted ? theme : ''}</span>
+            </button>
+            <button
+              className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border text-sm font-semibold transition-colors hover:bg-secondary"
+              onClick={cycleLocale}
+              aria-label={t.language.label}
+            >
+              <Globe className="size-4" />
+              <span className="font-mono text-xs uppercase">{locale}</span>
+            </button>
+          </div>
+          <div className="mt-4 flex items-center gap-2">
+            <a
+              href={PROFILES.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+              className="grid size-11 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            >
+              <Github className="size-5" />
+            </a>
+            <a
+              href={PROFILES.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+              className="grid size-11 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            >
+              <Linkedin className="size-5" />
+            </a>
+          </div>
+        </div>
+      </div>
     </header>
   )
 }
