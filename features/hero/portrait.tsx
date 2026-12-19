@@ -34,7 +34,7 @@ export function Portrait({ alt }: { alt: string }) {
               src="/me.webp"
               alt={alt}
               fill
-              sizes="(max-width: 768px) 290px, 370px"
+              sizes="(max-width: 768px) 380px, 490px"
               className="object-cover object-[center_18%]"
               priority
               quality={100}
