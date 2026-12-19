@@ -46,7 +46,7 @@ export const en = {
       },
       'elite-browser': {
         title: 'Elite Browser',
-        shortDescription: 'A Windows browser written 100% in Rust, my undergraduate thesis: its own engine (network, HTML, DOM, CSS, layout and raster) with its own JavaScript VM, vertical tabs in a native UI and WebView2 as a per-navigation fallback.',
+        shortDescription: 'A Windows browser written 100% in Rust, in development as my undergraduate thesis: its own engine (network, HTML, DOM, CSS, layout and raster) with its own JavaScript VM, vertical tabs in a native UI and WebView2 as a per-navigation fallback.',
         techStack: 'Rust, Slint, WebView2, Windows',
       },
       'falconx': {

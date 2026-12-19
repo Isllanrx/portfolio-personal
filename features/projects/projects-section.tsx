@@ -7,6 +7,24 @@ import { Github } from '@/shared/ui/brand-icons'
 import { Badge } from '@/shared/ui/badge'
 import { orderedProjects, hasScreenshot, type Project } from './projects-data'
 
+const FRAME_CLASS =
+  'relative z-10 -mx-2 -mt-2 mb-5 block overflow-hidden rounded-xl border border-border bg-muted [transform:translateZ(18px)]'
+
+function ScreenshotFrame({ href, children }: { href?: string; children: React.ReactNode }) {
+  if (!href) {
+    return (
+      <div aria-hidden="true" className={FRAME_CLASS}>
+        {children}
+      </div>
+    )
+  }
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true" className={FRAME_CLASS}>
+      {children}
+    </a>
+  )
+}
+
 function ProjectCard({ project, t, hiddenOnMobile }: { project: Project; t: Dictionary; hiddenOnMobile?: boolean }) {
   const projectTranslation = t.projects.items[project.id as keyof typeof t.projects.items]
   const { ref, style } = useTilt<HTMLElement>()
@@ -26,14 +44,7 @@ function ProjectCard({ project, t, hiddenOnMobile }: { project: Project; t: Dict
       )}
 
       {hasScreenshot(project) && (
-        <a
-          href={project.demo}
-          target="_blank"
-          rel="noopener noreferrer"
-          tabIndex={-1}
-          aria-hidden="true"
-          className="relative z-10 -mx-2 -mt-2 mb-5 block overflow-hidden rounded-xl border border-border bg-muted [transform:translateZ(18px)]"
-        >
+        <ScreenshotFrame href={project.demo ?? project.github}>
           <Image
             src={`/projects/${project.id}.webp`}
             alt=""
@@ -42,7 +53,7 @@ function ProjectCard({ project, t, hiddenOnMobile }: { project: Project; t: Dict
             sizes="(min-width: 1024px) 320px, (min-width: 640px) 45vw, 92vw"
             className="aspect-[16/10] h-auto w-full object-cover object-top"
           />
-        </a>
+        </ScreenshotFrame>
       )}
 
       <header className="mb-3 relative z-10 [transform:translateZ(28px)]">

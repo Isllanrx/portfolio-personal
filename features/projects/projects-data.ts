@@ -14,6 +14,9 @@ export const SCREENSHOTS = new Set([
   'conversor-webp',
   'blog-esporte-uvv',
   'formacao-crisma',
+  'status-cli',
+  'bullet',
+  'elite-browser',
 ])
 
 const projectsData: Project[] = [
@@ -92,7 +95,7 @@ const projectsData: Project[] = [
 ]
 
 const segmentRank = (p: Project) => (p.private ? 0 : p.demo ? 1 : 2)
-export const hasScreenshot = (p: Project) => Boolean(p.demo) && SCREENSHOTS.has(p.id)
+export const hasScreenshot = (p: Project) => SCREENSHOTS.has(p.id)
 const withScreenshot = projectsData.filter(hasScreenshot)
 const withoutScreenshot = projectsData
   .filter((p) => !hasScreenshot(p))

@@ -46,7 +46,7 @@ export const es = {
       },
       'elite-browser': {
         title: 'Elite Browser',
-        shortDescription: 'Navegador para Windows 100% en Rust, mi trabajo de grado: motor propio (red, HTML, DOM, CSS, layout y raster) con VM JavaScript propia, pestañas verticales en UI nativa y WebView2 como respaldo por navegación.',
+        shortDescription: 'Navegador para Windows 100% en Rust, en desarrollo como mi trabajo de grado: motor propio (red, HTML, DOM, CSS, layout y raster) con VM JavaScript propia, pestañas verticales en UI nativa y WebView2 como respaldo por navegación.',
         techStack: 'Rust, Slint, WebView2, Windows',
       },
       'falconx': {
