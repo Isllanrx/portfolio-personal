@@ -1,7 +1,7 @@
 import type { Dictionary } from '@/i18n/get-dictionary'
 import { ArrowDown, Mail } from 'lucide-react'
 import { Github, Linkedin } from '@/shared/ui/brand-icons'
-import Image from 'next/image'
+import { Portrait } from '@/features/hero/portrait'
 
 export function HeroSection({ dict: t }: { dict: Dictionary }) {
   return (
@@ -57,21 +57,7 @@ export function HeroSection({ dict: t }: { dict: Dictionary }) {
         </header>
 
         <div className="relative flex flex-col items-center lg:block">
-          <div className="relative w-[260px] md:w-[340px] aspect-[3/4] rounded-[2.5rem] overflow-hidden border border-border bg-card shadow-[0_20px_50px_rgba(0,0,0,0.2)] group">
-            <Image
-              src="/me.webp"
-              alt="Isllan Toso Pereira - Desenvolvedor Backend Python"
-              fill
-              sizes="(max-width: 768px) 260px, 340px"
-              className="object-cover object-[center_18%] scale-[1.05] transition-transform duration-700 group-hover:scale-[1.1]"
-              priority
-              quality={100}
-              style={{
-                filter: 'contrast(1.04) brightness(1.02) saturate(1.04)',
-                imageRendering: '-webkit-optimize-contrast'
-              }}
-            />
-          </div>
+          <Portrait alt="Isllan Toso Pereira - Desenvolvedor Backend Python" />
 
           <nav className="flex lg:hidden gap-8 mt-12" aria-label="Redes sociais mobile">
             <a

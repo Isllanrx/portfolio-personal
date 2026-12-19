@@ -121,6 +121,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-portrait-sway: portrait-sway 9s ease-in-out infinite;
 
   @keyframes accordion-down {
     from { height: 0; }
@@ -129,6 +130,10 @@
   @keyframes accordion-up {
     from { height: var(--radix-accordion-content-height); }
     to { height: 0; }
+  }
+  @keyframes portrait-sway {
+    0%, 100% { transform: perspective(1000px) rotateX(2deg) rotateY(-5deg); }
+    50% { transform: perspective(1000px) rotateX(-2deg) rotateY(5deg); }
   }
 }
 
