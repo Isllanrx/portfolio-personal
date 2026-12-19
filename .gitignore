@@ -43,7 +43,8 @@ Thumbs.db
 coverage/
 .nyc_output
 
-# Gemini CLI / Agent temp files
-.gemini/
-.agents/
-MEMORY.md
+# TypeScript incremental cache
+*.tsbuildinfo
+
+# Rust build output
+wasm/engine/target/
