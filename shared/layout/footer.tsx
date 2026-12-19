@@ -26,7 +26,7 @@ export function Footer({ dict: t }: { dict: Dictionary }) {
               href="https://github.com/Isllanrx"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-primary transition-colors p-1.5"
+              className="grid size-11 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-primary"
               aria-label="GitHub de Isllan Toso"
             >
               <Github className="w-4 h-4" />
@@ -35,14 +35,14 @@ export function Footer({ dict: t }: { dict: Dictionary }) {
               href="https://linkedin.com/in/isllantoso"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-primary transition-colors p-1.5"
+              className="grid size-11 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-primary"
               aria-label="LinkedIn de Isllan Toso"
             >
               <Linkedin className="w-4 h-4" />
             </a>
             <a
               href="mailto:isllan.toso79@gmail.com"
-              className="text-muted-foreground hover:text-primary transition-colors p-1.5"
+              className="grid size-11 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-primary"
               aria-label="Enviar e-mail para Isllan Toso"
             >
               <Mail className="w-4 h-4" />

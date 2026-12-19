@@ -108,12 +108,18 @@ export function Header({ dict: t, locale }: { dict: Dictionary, locale: string }
           : 'bg-transparent'
       }`}
     >
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+      >
+        {t.nav.skipToContent}
+      </a>
       <nav className="max-w-6xl mx-auto px-6 md:px-12 lg:px-24 py-4 flex items-center justify-between">
         <Link href="/" onClick={handleLogoClick} className="flex items-center gap-2 group">
           <div className="relative w-10 h-10 transition-transform duration-300 group-hover:scale-110">
             <Image
               src="/logo.webp"
-              alt="Logo"
+              alt=""
               fill
               sizes="40px"
               className="object-contain"
@@ -143,7 +149,7 @@ export function Header({ dict: t, locale }: { dict: Dictionary, locale: string }
             <button
               className="p-2 rounded-lg hover:bg-secondary transition-colors"
               onClick={toggleTheme}
-              aria-label="Toggle theme"
+              aria-label={t.language.themeLabel}
             >
               {mounted && theme === 'dark'
                 ? <Moon className="w-4 h-4" />
@@ -154,7 +160,7 @@ export function Header({ dict: t, locale }: { dict: Dictionary, locale: string }
             <button
               className="p-2 rounded-lg hover:bg-secondary transition-colors flex items-center gap-1.5"
               onClick={cycleLocale}
-              aria-label={t.language.label}
+              aria-label={`${t.language.label}: ${locale.toUpperCase()}`}
             >
               <Globe className="w-4 h-4" />
               <span className="text-sm font-bold uppercase">{locale}</span>
@@ -205,8 +211,8 @@ export function Header({ dict: t, locale }: { dict: Dictionary, locale: string }
         ref={drawerRef}
         onKeyDown={trapFocus}
         inert={!isMobileMenuOpen}
-        className={`md:hidden fixed top-0 right-0 z-50 flex h-[100dvh] w-[min(22rem,88vw)] flex-col border-l border-border bg-background/95 shadow-2xl backdrop-blur-xl transition-[transform,visibility] duration-300 ease-out motion-reduce:transition-none ${
-          isMobileMenuOpen ? 'visible translate-x-0' : 'invisible translate-x-full'
+        className={`md:hidden fixed top-0 right-0 z-50 flex h-[100dvh] w-[min(22rem,88vw)] flex-col border-l border-border bg-background/95 shadow-2xl backdrop-blur-xl duration-300 ease-out motion-reduce:transition-none ${
+          isMobileMenuOpen ? 'visible translate-x-0 transition-transform' : 'invisible translate-x-full transition-[transform,visibility]'
         }`}
         role="dialog"
         aria-modal="true"
@@ -262,7 +268,7 @@ export function Header({ dict: t, locale }: { dict: Dictionary, locale: string }
             <button
               className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border text-sm font-semibold transition-colors hover:bg-secondary"
               onClick={toggleTheme}
-              aria-label="Toggle theme"
+              aria-label={`${t.language.themeLabel}: ${mounted ? theme : ''}`}
             >
               {mounted && theme === 'dark' ? <Moon className="size-4" /> : <Sun className="size-4" />}
               <span className="font-mono text-xs uppercase">{mounted ? theme : ''}</span>
@@ -270,7 +276,7 @@ export function Header({ dict: t, locale }: { dict: Dictionary, locale: string }
             <button
               className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border text-sm font-semibold transition-colors hover:bg-secondary"
               onClick={cycleLocale}
-              aria-label={t.language.label}
+              aria-label={`${t.language.label}: ${locale.toUpperCase()}`}
             >
               <Globe className="size-4" />
               <span className="font-mono text-xs uppercase">{locale}</span>

@@ -47,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <SceneRoot />
             <CustomCursor />
             {children}
-            {process.env.NODE_ENV === 'production' && <Analytics />}
+            {process.env.VERCEL && <Analytics />}
           </MotionProvider>
         </ThemeProvider>
       </body>

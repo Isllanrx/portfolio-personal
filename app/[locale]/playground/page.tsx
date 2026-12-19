@@ -39,7 +39,7 @@ export default async function PlaygroundPage({
   return (
     <>
       <Header dict={dict} locale={locale} />
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         <PlaygroundApp t={dict.playground} locale={locale} />
       </main>
       <Suspense>

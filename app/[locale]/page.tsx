@@ -25,7 +25,7 @@ export default async function Home({
   return (
     <>
       <Header dict={dict} locale={locale} />
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         <HeroSection dict={dict} />
         <TrustSection dict={dict} />
         <ProjectsSection dict={dict} />

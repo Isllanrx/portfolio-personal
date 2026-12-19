@@ -1,5 +1,6 @@
 export const en = {
   nav: {
+    skipToContent: 'Skip to content',
     projects: 'Projects',
     experience: 'Journey',
     about: 'About',
@@ -360,6 +361,7 @@ export const en = {
   },
   language: {
     label: 'Language',
+    themeLabel: 'Toggle light or dark theme',
     pt: 'Português',
     en: 'English',
     es: 'Spanish',

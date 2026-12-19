@@ -1,5 +1,6 @@
 export const es = {
   nav: {
+    skipToContent: 'Saltar al contenido',
     projects: 'Proyectos',
     experience: 'Trayectoria',
     about: 'Sobre mí',
@@ -360,6 +361,7 @@ export const es = {
   },
   language: {
     label: 'Idioma',
+    themeLabel: 'Cambiar tema claro u oscuro',
     pt: 'Português',
     en: 'Inglés',
     es: 'Español',

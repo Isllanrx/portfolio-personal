@@ -33,7 +33,7 @@ export default async function CertificationsPage({
   return (
     <>
       <Header dict={dict} locale={locale} />
-      <main className="pt-24">
+      <main id="main" tabIndex={-1} className="pt-24 outline-none">
         <CertificationsSection dict={dict} />
       </main>
       {/* Boundary exigido por cacheComponents: Footer usa new Date() */}

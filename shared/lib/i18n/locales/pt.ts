@@ -1,5 +1,6 @@
 export const pt = {
   nav: {
+    skipToContent: 'Pular para o conteúdo',
     projects: 'Projetos',
     experience: 'Jornada',
     about: 'Sobre',
@@ -360,6 +361,7 @@ export const pt = {
   },
   language: {
     label: 'Idioma',
+    themeLabel: 'Alternar tema claro ou escuro',
     pt: 'Português',
     en: 'Inglês',
     es: 'Espanhol',
