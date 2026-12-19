@@ -1,7 +1,6 @@
 'use client'
 import type { Dictionary } from '@/i18n/get-dictionary'
-import { m, useInView } from 'framer-motion'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Mail, Send, CheckCircle2 } from 'lucide-react'
 import { Github, Linkedin } from '@/shared/ui/brand-icons'
 import { Button } from '@/components/ui/button'
@@ -14,10 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 
-
 export function ContactSection({ dict: t }: { dict: Dictionary }) {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: '-100px' })
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
 
@@ -41,42 +37,28 @@ Assunto: ${data.projectType || 'Não informado'}`
     const encodedMessage = encodeURIComponent(whatsappMessage)
     const whatsappUrl = `https://wa.me/5527996414848?text=${encodedMessage}`
 
-    // Delay for visual effect
     await new Promise((resolve) => setTimeout(resolve, 800))
-    
+
     window.open(whatsappUrl, '_blank')
-    
+
     setLoading(false)
     setSubmitted(true)
   }
 
   return (
-    <section id="contact" ref={ref} className="py-16 lg:py-24 px-6 md:px-12 lg:px-24 border-t border-border scroll-mt-20">
+    <section id="contact" className="py-16 lg:py-24 px-6 md:px-12 lg:px-24 border-t border-border scroll-mt-20">
       <div className="max-w-4xl mx-auto">
-        <m.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-          className="mb-8 lg:mb-16"
-        >
-          <span className="text-primary font-mono text-xs lg:text-sm tracking-[0.2em] font-bold uppercase mb-4 block">
-            {t.contact.sectionLabel}
-          </span>
+        <div className="mb-8 lg:mb-16">
           <h2 className="text-3xl lg:text-5xl font-bold mb-4 tracking-tight">
             {t.contact.title}
           </h2>
           <p className="text-lg lg:text-xl text-muted-foreground max-w-2xl leading-relaxed">
             {t.contact.description}
           </p>
-        </m.div>
+        </div>
 
         <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-8 lg:gap-10 items-stretch">
-          <m.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="h-full"
-          >
+          <div className="h-full">
             {submitted ? (
               <div className="h-full flex flex-col items-center justify-center text-center p-8 lg:p-12 rounded-3xl bg-secondary/10 border border-border">
                 <div className="w-12 h-12 lg:w-16 lg:h-16 rounded-full bg-primary/10 flex items-center justify-center mb-6">
@@ -90,9 +72,6 @@ Assunto: ${data.projectType || 'Não informado'}`
             ) : (
               <form onSubmit={handleSubmit} autoComplete="on" className="h-full flex flex-col gap-4 p-6 lg:p-8 rounded-3xl bg-secondary/10 border border-border">
                 <div className="mb-1">
-                  <span className="text-primary font-mono text-[10px] tracking-[0.2em] font-bold uppercase block mb-1.5">
-                    {t.contact.sectionLabel}
-                  </span>
                   <h3 className="text-lg lg:text-xl font-bold tracking-tight">
                     {t.contact.form.cardTitle}
                   </h3>
@@ -167,15 +146,10 @@ Assunto: ${data.projectType || 'Não informado'}`
                 </Button>
               </form>
             )}
-          </m.div>
+          </div>
 
           <aside className="space-y-4 lg:space-y-6">
-            <m.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={isInView ? { opacity: 1, x: 0 } : {}}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="p-6 rounded-2xl bg-secondary/20 border border-border space-y-6"
-            >
+            <div className="p-6 rounded-2xl bg-secondary/20 border border-border space-y-6">
               <div className="space-y-4">
                 <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
                   {t.contact.directLinks}
@@ -211,7 +185,7 @@ Assunto: ${data.projectType || 'Não informado'}`
 
               <div className="pt-6 border-t border-border/50 space-y-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <div className="w-2 h-2 rounded-full bg-emerald-500" />
                   <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
                     {t.contact.availabilityLabel}
                   </h3>
@@ -220,7 +194,7 @@ Assunto: ${data.projectType || 'Não informado'}`
                   {t.contact.availability}
                 </p>
               </div>
-            </m.div>
+            </div>
           </aside>
         </div>
       </div>

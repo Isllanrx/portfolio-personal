@@ -4,6 +4,7 @@ import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/shared/theme-provider'
 import { MotionProvider } from '@/shared/ui/motion-provider'
 import { CustomCursor } from '@/shared/ui/custom-cursor'
+import { SceneRoot } from '@/features/scene/scene-root'
 import Script from 'next/script'
 import './globals.css'
 
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <ThemeProvider defaultTheme="dark">
           <MotionProvider>
+            <SceneRoot />
             <CustomCursor />
             {children}
             {process.env.NODE_ENV === 'production' && <Analytics />}
