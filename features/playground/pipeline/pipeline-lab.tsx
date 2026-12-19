@@ -55,7 +55,6 @@ export function PipelineLab({ t, locale }: PipelineLabProps) {
     () => ({
       integer: new Intl.NumberFormat(tag),
       size: new Intl.NumberFormat(tag, { maximumFractionDigits: 1 }),
-      kilobytes: new Intl.NumberFormat(tag, { maximumFractionDigits: 0 }),
     }),
     [tag],
   )
@@ -252,11 +251,6 @@ export function PipelineLab({ t, locale }: PipelineLabProps) {
             {formats.integer.format(result.sampled)} {t.pipeline.sampled}
           </span>
         ) : null}
-        {engine ? (
-          <span className="pointer-events-none absolute right-4 top-3 font-mono text-[11px] tabular-nums text-muted-foreground">
-            {engine.simd ? 'engine-simd.wasm' : 'engine.wasm'} · {formats.kilobytes.format(engine.bytes / BYTES_PER_KB)} KB
-          </span>
-        ) : null}
         <PointTooltip hit={hit} columns={axisColumns} tag={tag} />
         {panelMessage ? (
           <div className="pointer-events-none absolute inset-0 grid place-items-center p-8 text-center text-sm text-muted-foreground">
@@ -294,6 +288,7 @@ export function PipelineLab({ t, locale }: PipelineLabProps) {
               ref={inputRef}
               type="file"
               accept=".csv,text/csv"
+              aria-label={t.pipeline.upload}
               tabIndex={-1}
               className="sr-only"
               onChange={handleInput}

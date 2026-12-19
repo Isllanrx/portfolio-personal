@@ -35,7 +35,8 @@ const TICK_DROP = -1.07
 const TITLE_DROP = -1.2
 const MIN_AXIS_PX = 36
 const FADE_PX = 60
-const CLEARANCE_PX = 26
+const GAP_X = 6
+const GAP_Y = 3
 const LABEL_CLASS =
   'pointer-events-none absolute left-0 top-0 whitespace-nowrap font-mono text-[10px] tabular-nums text-muted-foreground sm:text-[11px]'
 const TITLE_CLASS =
@@ -60,6 +61,19 @@ function titleSpot(axis: number, sx: number, sz: number, yEdge: Vector3, target:
   if (axis === 0) return target.set(0, TITLE_DROP, sz * TITLE_OUT)
   if (axis === 1) return target.set(yEdge.x, 1.24, yEdge.z)
   return target.set(sx * TITLE_OUT, TITLE_DROP, 0)
+}
+
+type Box = readonly [number, number, number, number]
+
+interface Placed {
+  node: HTMLElement
+  opacity: number
+  rank: number
+  box: Box
+}
+
+function overlaps(a: Box, b: Box) {
+  return Math.abs(a[0] - b[0]) * 2 < a[2] + b[2] + GAP_X * 2 && Math.abs(a[1] - b[1]) * 2 < a[3] + b[3] + GAP_Y * 2
 }
 
 export function createChartFrame(overlay: HTMLElement): ChartFrame {
@@ -100,6 +114,7 @@ export function createChartFrame(overlay: HTMLElement): ChartFrame {
   let axes: readonly AxisSpec[] = []
   let ticks: HTMLSpanElement[][] = []
   let titles: HTMLSpanElement[] = []
+  const sizes = new Map<HTMLElement, readonly [number, number]>()
   let sx = 0
   let sz = 0
   let focus: Vector3 | null = null
@@ -122,7 +137,9 @@ export function createChartFrame(overlay: HTMLElement): ChartFrame {
     const y = (-spot.y * 0.5 + 0.5) * height
     const shift = alignRight ? 'translate(calc(-100% - 6px), -50%)' : 'translate(-50%, -50%)'
     node.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) ${shift}`
-    return [x, y] as const
+    const box = sizes.get(node) ?? [0, 0]
+    const centerX = alignRight ? x - 6 - box[0] / 2 : x
+    return [centerX, y, box[0], box[1]] as const
   }
 
   const screenLength = (camera: PerspectiveCamera, width: number, height: number) => {
@@ -153,6 +170,11 @@ export function createChartFrame(overlay: HTMLElement): ChartFrame {
       layer.replaceChildren()
       ticks = axes.map((axis) => axis.ticks.map((label) => span(LABEL_CLASS, label)))
       titles = axes.map((axis) => span(TITLE_CLASS, axis.name))
+      sizes.clear()
+      for (const node of layer.children) {
+        const element = node as HTMLElement
+        sizes.set(element, [element.offsetWidth, element.offsetHeight])
+      }
     },
     setFocus(point) {
       focus = point ? point.clone() : null
@@ -172,34 +194,29 @@ export function createChartFrame(overlay: HTMLElement): ChartFrame {
         writeEdges()
         writeDrops()
       }
-      const floorTicks: (readonly [number, number])[] = []
-      const verticalTicks: [HTMLElement, readonly [number, number]][] = []
+      const placed: Placed[] = []
       axes.forEach((axis, index) => {
         tickSpot(index, -1, sx, sz, yEdge, low)
         tickSpot(index, 1, sx, sz, yEdge, high)
         const length = screenLength(camera, width, height)
         const opacity = Math.min(1, Math.max(0, (length - MIN_AXIS_PX) / FADE_PX))
         const count = axis.ticks.length
-        ticks[index].forEach((node, tick) => {
-          node.style.opacity = String(opacity)
-          tickSpot(index, count > 1 ? (tick / (count - 1)) * 2 - 1 : 0, sx, sz, yEdge, spot)
-          const anchor = place(node, camera, width, height, index === 1)
-          if (index === 1) verticalTicks.push([node, anchor])
-          else floorTicks.push(anchor)
-        })
-        titles[index].style.opacity = String(opacity)
         titleSpot(index, sx, sz, yEdge, spot)
-        place(titles[index], camera, width, height, false)
+        placed.push({ node: titles[index], opacity, rank: 0, box: place(titles[index], camera, width, height, false) })
+        ticks[index].forEach((node, tick) => {
+          tickSpot(index, count > 1 ? (tick / (count - 1)) * 2 - 1 : 0, sx, sz, yEdge, spot)
+          const end = tick === 0 || tick === count - 1
+          placed.push({ node, opacity, rank: end ? 1 : 2, box: place(node, camera, width, height, index === 1) })
+        })
       })
-      verticalTicks.forEach(([node, [x, y]]) => {
-        const nearest = floorTicks.reduce(
-          (best, [fx, fy]) => (Math.abs(fx - x) < CLEARANCE_PX * 2 && Math.abs(fy - y) < Math.abs(best) ? fy - y : best),
-          Infinity,
-        )
-        if (Math.abs(nearest) < CLEARANCE_PX) {
-          node.style.transform += ` translateY(${(nearest > 0 ? -1 : 1) * (CLEARANCE_PX - Math.abs(nearest))}px)`
-        }
-      })
+      const kept: Placed['box'][] = []
+      placed
+        .sort((a, b) => a.rank - b.rank)
+        .forEach(({ node, opacity, box }) => {
+          const clash = opacity > 0 && kept.some((other) => overlaps(box, other))
+          node.style.opacity = String(clash ? 0 : opacity)
+          if (opacity > 0 && !clash) kept.push(box)
+        })
     },
     applyTheme(dark) {
       lineMaterial.color.copy(themeColor(dark ? '--border' : '--muted-foreground', '#334155'))
