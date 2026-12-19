@@ -78,7 +78,7 @@ function ProjectCard({ project, t, hiddenOnMobile }: { project: Project; t: Dict
           ))}
         </div>
 
-        <div className="flex gap-2 min-h-8 [transform:translateZ(20px)]" aria-label="Ações rápidas do projeto">
+        <div role="group" className="flex gap-2 min-h-8 [transform:translateZ(20px)]" aria-label="Ações rápidas do projeto">
           {project.demo && (
             <a
               href={project.demo}
