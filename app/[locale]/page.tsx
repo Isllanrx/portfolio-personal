@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 import { Header } from '@/shared/layout/header'
 import { Footer } from '@/shared/layout/footer'
 import { HeroSection } from '@/features/hero/hero-section'
+import { PlaygroundEntry } from '@/features/playground/playground-entry'
 import { getDictionary } from '@/i18n/get-dictionary'
 import type { Locale } from '@/lib/i18n/translations'
 
@@ -28,6 +29,7 @@ export default async function Home({
         <HeroSection dict={dict} />
         <TrustSection dict={dict} />
         <ProjectsSection dict={dict} />
+        <PlaygroundEntry dict={dict} />
         <TechStackSection dict={dict} />
         <ExperienceSection dict={dict} />
         <ContactSection dict={dict} />
