@@ -199,7 +199,7 @@ export const en = {
         {
           period: 'Jan 2021 — Dec 2021',
           degree: 'Second Lieutenant (Reserve) · 38th Infantry Battalion, Military',
-          institution: 'Escola Preparatória de Cadetes do Exército',
+          institution: 'Reserve Officers Preparation Center (NPOR), Brazilian Army',
           detail: 'Grade: 9.7',
         },
       ],

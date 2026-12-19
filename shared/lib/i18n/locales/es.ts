@@ -199,7 +199,7 @@ export const es = {
         {
           period: 'Ene 2021 — Dic 2021',
           degree: 'Teniente R/2 · 38º Batallón de Infantería, Militar',
-          institution: 'Escola Preparatória de Cadetes do Exército',
+          institution: 'Núcleo de Preparación de Oficiales de la Reserva (NPOR)',
           detail: 'Nota de formación: 9.7',
         },
       ],
