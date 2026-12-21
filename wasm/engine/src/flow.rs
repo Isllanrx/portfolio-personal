@@ -44,6 +44,11 @@ fn flow() -> &'static mut Flow {
     FLOWS[*SLOT.get()].get()
 }
 
+pub(crate) fn particles(slot: usize) -> &'static [f32] {
+    let f = FLOWS[slot.min(FLOWS.len() - 1)].get();
+    &f.positions[..f.count * 3]
+}
+
 #[unsafe(no_mangle)]
 pub extern "C" fn flow_select(slot: u32) {
     *SLOT.get() = (slot as usize).min(FLOWS.len() - 1);

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import type { SiteScene } from './site-scene'
+import { supportsAcceleratedWebGL } from '@/shared/lib/gpu'
 
 const COMPACT_QUERY = '(max-width: 767px), (pointer: coarse)'
 
@@ -31,25 +32,28 @@ export function SceneRoot() {
     let disposed = false
 
     const start = async () => {
-      const [{ supportsAcceleratedWebGL }, { createSiteScene }] = await Promise.all([
-        import('@/shared/three/webgl'),
-        import('./site-scene'),
-      ])
-      if (disposed || !supportsAcceleratedWebGL()) {
-        return
-      }
       const engine = await import('@/shared/engine/engine')
         .then(({ createEngine }) => createEngine())
         .catch(() => null)
       if (disposed) {
         return
       }
-      sceneRef.current = createSiteScene(canvas, {
-        engine,
-        animate: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-        compact: window.matchMedia(COMPACT_QUERY).matches,
-        labels,
-      })
+      const animate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const compact = window.matchMedia(COMPACT_QUERY).matches
+      if (supportsAcceleratedWebGL()) {
+        const { createSiteScene } = await import('./site-scene')
+        if (!disposed) {
+          sceneRef.current = createSiteScene(canvas, { engine, animate, compact, labels })
+        }
+        return
+      }
+      if (!engine) {
+        return
+      }
+      const { createCpuScene } = await import('./cpu-scene')
+      if (!disposed) {
+        sceneRef.current = createCpuScene(canvas, { engine, animate, compact })
+      }
     }
 
     const cancelIdle = whenIdle(() => {

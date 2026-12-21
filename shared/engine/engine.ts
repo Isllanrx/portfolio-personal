@@ -17,6 +17,13 @@ export interface EngineExports {
   pipe_stats(): number
   pipe_points(): number
   pipe_max_columns(): number
+  raster_max_pixels(): number
+  raster_pixels(): number
+  raster_transform(): number
+  raster_resize(width: number, height: number): number
+  raster_clear(): void
+  raster_finish(): void
+  raster_draw(slot: number, near: number, far: number, alpha: number, size: number, additive: number): void
 }
 
 export interface Engine {
