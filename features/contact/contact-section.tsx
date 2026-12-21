@@ -14,35 +14,22 @@ import {
 } from '@/components/ui/select'
 
 export function ContactSection({ dict: t }: { dict: Dictionary }) {
-  const [submitted, setSubmitted] = useState(false)
-  const [loading, setLoading] = useState(false)
+  const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null)
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    setLoading(true)
-
     const formData = new FormData(e.currentTarget)
-    const data = {
-      name: formData.get('name') as string,
-      email: formData.get('email') as string,
-      projectType: formData.get('projectType') as string,
-    }
-
-    const whatsappMessage = `Olá Isllan!
-
-Meu nome é *${data.name}*.
-E-mail: ${data.email}
-Assunto: ${data.projectType || 'Não informado'}`
-
-    const encodedMessage = encodeURIComponent(whatsappMessage)
-    const whatsappUrl = `https://wa.me/5527996414848?text=${encodedMessage}`
-
-    await new Promise((resolve) => setTimeout(resolve, 800))
-
-    window.open(whatsappUrl, '_blank')
-
-    setLoading(false)
-    setSubmitted(true)
+    const subject = formData.get('projectType') as keyof typeof t.contact.form.options | null
+    const lines = [
+      'Olá, Isllan!',
+      '',
+      `Meu nome é *${formData.get('name')}*.`,
+      `E-mail: ${formData.get('email')}`,
+      `Assunto: ${subject ? t.contact.form.options[subject] : '-'}`,
+    ]
+    const url = `https://wa.me/5527996414848?text=${encodeURIComponent(lines.join('\n'))}`
+    window.open(url, '_blank', 'noopener,noreferrer')
+    setWhatsappUrl(url)
   }
 
   return (
@@ -57,9 +44,9 @@ Assunto: ${data.projectType || 'Não informado'}`
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-8 lg:gap-10 items-stretch">
+        <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_320px] gap-8 lg:gap-10 items-stretch">
           <div className="h-full">
-            {submitted ? (
+            {whatsappUrl ? (
               <div className="h-full flex flex-col items-center justify-center text-center p-8 lg:p-12 rounded-3xl bg-secondary/10 border border-border">
                 <div className="w-12 h-12 lg:w-16 lg:h-16 rounded-full bg-primary/10 flex items-center justify-center mb-6">
                   <CheckCircle2 className="w-6 h-6 lg:w-8 lg:h-8 text-primary" />
@@ -68,6 +55,14 @@ Assunto: ${data.projectType || 'Não informado'}`
                 <p className="text-muted-foreground">
                   {t.contact.form.successMessage}
                 </p>
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-6 text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                >
+                  {t.contact.form.reopen}
+                </a>
               </div>
             ) : (
               <form onSubmit={handleSubmit} autoComplete="on" className="h-full flex flex-col gap-4 p-6 lg:p-8 rounded-3xl bg-secondary/10 border border-border">
@@ -79,7 +74,7 @@ Assunto: ${data.projectType || 'Não informado'}`
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5 min-w-0">
-                    <label htmlFor="contact-name" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">
+                    <label htmlFor="contact-name" className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground ml-1">
                       {t.contact.form.name}
                     </label>
                     <Input
@@ -94,7 +89,7 @@ Assunto: ${data.projectType || 'Não informado'}`
                     />
                   </div>
                   <div className="space-y-1.5 min-w-0">
-                    <label htmlFor="contact-email" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">
+                    <label htmlFor="contact-email" className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground ml-1">
                       {t.contact.form.email}
                     </label>
                     <Input
@@ -111,12 +106,12 @@ Assunto: ${data.projectType || 'Não informado'}`
                 </div>
 
                 <div className="space-y-1.5 min-w-0">
-                  <label htmlFor="contact-project-type" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">
+                  <label htmlFor="contact-project-type" className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground ml-1">
                     {t.contact.form.projectType}
                   </label>
                   <Select name="projectType" required>
-                    <SelectTrigger id="contact-project-type" className="w-full bg-secondary/20 border-border/50 focus:border-primary/50 transition-colors h-11 overflow-hidden">
-                      <SelectValue placeholder={t.contact.form.projectPlaceholder} className="truncate" />
+                    <SelectTrigger id="contact-project-type" className="w-full bg-secondary/20 border-border/50 focus:border-primary/50 transition-colors data-[size=default]:h-auto min-h-11 py-2.5 whitespace-normal text-left *:data-[slot=select-value]:line-clamp-2">
+                      <SelectValue placeholder={t.contact.form.projectPlaceholder} className="min-w-0" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="clt">{t.contact.form.options.clt}</SelectItem>
@@ -129,20 +124,12 @@ Assunto: ${data.projectType || 'Não informado'}`
 
                 <Button
                   type="submit"
-                  disabled={loading}
-                  className="w-full h-12 text-sm font-bold uppercase tracking-widest mt-auto"
+                  className="w-full h-12 text-sm font-semibold mt-auto"
                 >
-                  {loading ? (
-                    <span className="flex items-center gap-2">
-                      <span className="w-4 h-4 border-2 border-background/30 border-t-background rounded-full animate-spin" />
-                      {t.contact.form.sending}
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-2">
-                      {t.contact.form.submit}
-                      <Send className="w-4 h-4" />
-                    </span>
-                  )}
+                  <span className="flex items-center gap-2">
+                    {t.contact.form.submit}
+                    <Send className="w-4 h-4" />
+                  </span>
                 </Button>
               </form>
             )}
@@ -151,7 +138,7 @@ Assunto: ${data.projectType || 'Não informado'}`
           <aside className="space-y-4 lg:space-y-6">
             <div className="p-6 rounded-2xl bg-secondary/20 border border-border space-y-6">
               <div className="space-y-4">
-                <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
                   {t.contact.directLinks}
                 </h3>
                 <div className="grid gap-3">
@@ -171,7 +158,7 @@ Assunto: ${data.projectType || 'Não informado'}`
                         <link.icon className="w-5 h-5" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-[10px] font-bold uppercase tracking-tighter text-muted-foreground truncate">
+                        <div className="text-[11px] font-bold uppercase tracking-tighter text-muted-foreground truncate">
                           {link.label}
                         </div>
                         <div className="text-sm font-medium break-all">
@@ -181,18 +168,6 @@ Assunto: ${data.projectType || 'Não informado'}`
                     </a>
                   ))}
                 </div>
-              </div>
-
-              <div className="pt-6 border-t border-border/50 space-y-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-emerald-500" />
-                  <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
-                    {t.contact.availabilityLabel}
-                  </h3>
-                </div>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  {t.contact.availability}
-                </p>
               </div>
             </div>
           </aside>

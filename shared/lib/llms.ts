@@ -32,7 +32,7 @@ export function buildLlmsText() {
       const link = project.demo ?? project.github
       const title = link ? `[${item.title}](${link})` : item.title
       const source = project.demo && project.github ? ` Source: ${project.github}.` : ''
-      return `- ${title}: ${item.shortDescription} Stack: ${item.techStack}.${source}`
+      return `- ${title}: ${item.shortDescription} Problem: ${item.business.problem} Outcome: ${item.business.result} Stack: ${item.techStack}.${source}`
     }),
     '',
     '## Profiles',

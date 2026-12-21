@@ -62,7 +62,7 @@ export async function generateMetadata({
       type: 'profile',
       locale: OPEN_GRAPH_LOCALE[locale],
       url: '/',
-      title: `Isllan Toso | ${dict.hero.titleHighlight}`,
+      title: `Isllan Toso | ${dict.hero.role}`,
       description: dict.trust.description,
       siteName: 'Isllan Toso Portfolio',
       images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'Isllan Toso Pereira - Backend Developer' }],

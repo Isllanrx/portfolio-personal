@@ -5,6 +5,7 @@ import { Footer } from '@/shared/layout/footer'
 import { HeroSection } from '@/features/hero/hero-section'
 import { PlaygroundEntry } from '@/features/playground/playground-entry'
 import { getDictionary } from '@/i18n/get-dictionary'
+import { getProjectStars } from '@/features/projects/github-stars'
 import type { Locale } from '@/lib/i18n/translations'
 
 // Aggressive lazy loading for all below-the-fold sections
@@ -21,6 +22,7 @@ export default async function Home({
 }) {
   const { locale } = await params;
   const dict = await getDictionary(locale as Locale);
+  const stars = await getProjectStars();
 
   return (
     <>
@@ -28,7 +30,7 @@ export default async function Home({
       <main id="main" tabIndex={-1} className="outline-none">
         <HeroSection dict={dict} />
         <TrustSection dict={dict} />
-        <ProjectsSection dict={dict} />
+        <ProjectsSection dict={dict} stars={stars} />
         <PlaygroundEntry dict={dict} />
         <TechStackSection dict={dict} />
         <ExperienceSection dict={dict} />
