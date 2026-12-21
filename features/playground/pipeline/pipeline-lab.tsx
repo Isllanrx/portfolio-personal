@@ -5,15 +5,11 @@ import type { ChangeEvent, DragEvent } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import { Play, RotateCcw, Upload } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
-import { createEngine, type Engine } from '@/shared/engine/engine'
 import { numberLocale, type PlaygroundDictionary } from '@/features/playground/types'
-import {
-  MAX_INPUT_BYTES,
-  projectPoints,
-  runPipeline,
-  type PipelineResult,
-} from '@/features/playground/pipeline/pipeline-engine'
-import { SAMPLE_NAME, buildSampleDataset } from '@/features/playground/pipeline/sample-dataset'
+import { MAX_INPUT_BYTES, type PipelineResult } from '@/features/playground/pipeline/pipeline-engine'
+import { SAMPLE_NAME } from '@/features/playground/pipeline/sample-dataset'
+import { processFile, processSample, projectAxes } from '@/features/playground/pipeline/pipeline-client'
+import { ENGINE_FAILURE } from '@/features/playground/pipeline/pipeline-protocol'
 import {
   AxisControls,
   NO_AXES,
@@ -42,11 +38,6 @@ interface Source {
 
 const BYTES_PER_KB = 1024
 const BYTES_PER_MB = 1024 * 1024
-const PAINT_DELAY_MS = 24
-
-function pause() {
-  return new Promise<void>((resolve) => setTimeout(resolve, PAINT_DELAY_MS))
-}
 
 export function PipelineLab({ t, locale }: PipelineLabProps) {
   const reduced = useReducedMotion() ?? false
@@ -59,7 +50,7 @@ export function PipelineLab({ t, locale }: PipelineLabProps) {
     [tag],
   )
 
-  const [engine, setEngine] = useState<Engine | null>(null)
+  const [ready, setReady] = useState(false)
   const [engineFailed, setEngineFailed] = useState(false)
   const [result, setResult] = useState<PipelineResult | null>(null)
   const [source, setSource] = useState<Source | null>(null)
@@ -81,35 +72,24 @@ export function PipelineLab({ t, locale }: PipelineLabProps) {
   )
 
   const execute = useCallback(
-    async (target: Engine, name: string, load: () => Promise<Uint8Array>) => {
+    async (name: string, process: () => Promise<PipelineResult>) => {
       const run = runRef.current
       const id = ++run.current
       setBusy(true)
       setError(null)
 
-      let data: Uint8Array
-      try {
-        data = await load()
-      } catch {
-        if (id === run.current) {
-          setError('read')
-          setBusy(false)
-        }
-        return
-      }
-
-      await pause()
-      if (id !== run.current) return
-
       let next: PipelineResult
       try {
-        next = runPipeline(target, data)
-      } catch {
-        setError('read')
+        next = await process()
+      } catch (failure) {
+        if (id !== run.current) return
         setBusy(false)
+        if (failure instanceof Error && failure.message === ENGINE_FAILURE) setEngineFailed(true)
+        else setError('read')
         return
       }
-
+      if (id !== run.current) return
+      setReady(true)
       setBusy(false)
 
       if (next.status === 'too-large') {
@@ -122,7 +102,7 @@ export function PipelineLab({ t, locale }: PipelineLabProps) {
       }
 
       setResult(next)
-      setSource({ name, bytes: data.byteLength })
+      setSource({ name, bytes: next.bytes })
       const rejected = next.rowsMalformed + next.rowsDropped
 
       if (next.status === 'no-numeric') {
@@ -133,34 +113,31 @@ export function PipelineLab({ t, locale }: PipelineLabProps) {
       }
 
       const chosen = defaultAxes(next)
-      const { points } = projectPoints(target, chosen)
+      let points: Float32Array
+      try {
+        points = await projectAxes(chosen)
+      } catch {
+        if (id === run.current) setError('read')
+        return
+      }
+      if (id !== run.current) return
       setAxes(chosen)
       present(points, rejected, axisSpecs(next, chosen, tag))
     },
     [present, tag],
   )
 
-  const runSample = useCallback(
-    (target: Engine) => execute(target, SAMPLE_NAME, async () => buildSampleDataset()),
-    [execute],
-  )
+  const runSample = useCallback(() => execute(SAMPLE_NAME, processSample), [execute])
 
   useEffect(() => {
-    let cancelled = false
     const run = runRef.current
-
-    createEngine()
-      .then((created) => {
-        if (cancelled) return
-        setEngine(created)
-        void runSample(created)
-      })
-      .catch(() => {
-        if (!cancelled) setEngineFailed(true)
-      })
-
+    let active = true
+    const start = () => {
+      if (active) void runSample()
+    }
+    processSample().then(start, start)
     return () => {
-      cancelled = true
+      active = false
       run.current += 1
     }
   }, [runSample])
@@ -171,10 +148,10 @@ export function PipelineLab({ t, locale }: PipelineLabProps) {
     return () => window.removeEventListener('scroll', clearInspection)
   }, [hit, clearInspection])
 
-  const canInteract = engine !== null && !busy
+  const canInteract = ready && !busy
 
   function acceptFile(file: File | undefined) {
-    if (!engine || busy || !file) return
+    if (!ready || busy || !file) return
     if (!file.name.toLowerCase().endsWith('.csv')) {
       setError('type')
       return
@@ -183,7 +160,7 @@ export function PipelineLab({ t, locale }: PipelineLabProps) {
       setError('tooLarge')
       return
     }
-    void execute(engine, file.name, async () => new Uint8Array(await file.arrayBuffer()))
+    void execute(file.name, async () => processFile(new Uint8Array(await file.arrayBuffer())))
   }
 
   function handleInput(event: ChangeEvent<HTMLInputElement>) {
@@ -210,12 +187,13 @@ export function PipelineLab({ t, locale }: PipelineLabProps) {
   }
 
   function changeAxis(slot: number, value: string) {
-    if (!engine || !result) return
+    if (!result) return
     const next: Axes = [...axes]
     next[slot] = Number(value)
-    const { points } = projectPoints(engine, next)
     setAxes(next)
-    present(points, 0, axisSpecs(result, next, tag))
+    projectAxes(next)
+      .then((points) => present(points, 0, axisSpecs(result, next, tag)))
+      .catch(() => setError('read'))
   }
 
   function formatSize(bytes: number) {
@@ -227,7 +205,7 @@ export function PipelineLab({ t, locale }: PipelineLabProps) {
   const failureMessage =
     failure === 'unsupported' ? t.webglError : failure === 'context' ? t.contextError : failure === 'module' ? t.moduleError : null
   const retryable = failure === 'context' || failure === 'module'
-  const panelMessage = engineFailed ? t.engineError : (failureMessage ?? (engine === null ? t.loading : null))
+  const panelMessage = engineFailed ? t.engineError : (failureMessage ?? (!ready ? t.loading : null))
   const statusMessage = busy ? t.pipeline.processing : error ? t.pipeline.errors[error] : null
 
   return (
@@ -276,7 +254,7 @@ export function PipelineLab({ t, locale }: PipelineLabProps) {
         <section className="flex flex-col gap-4">
           <p className="max-w-prose text-sm text-muted-foreground">{t.pipeline.intro}</p>
           <div className="flex flex-wrap gap-2">
-            <Button onClick={() => engine && void runSample(engine)} disabled={!canInteract}>
+            <Button onClick={() => void runSample()} disabled={!canInteract}>
               <Play aria-hidden />
               {t.pipeline.sample}
             </Button>

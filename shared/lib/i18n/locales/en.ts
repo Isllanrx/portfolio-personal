@@ -174,9 +174,9 @@ export const en = {
   },
   playground: {
     metaTitle: 'Engineering Playground',
-    metaDescription: 'A demo of my day-to-day work: 1 million rows cleaned and validated through Bronze, Silver and Gold layers inside the browser, without sending the file to any server, with the result in 3D.',
+    metaDescription: 'A demo of my day-to-day work: 100,000 rows cleaned and validated through Bronze, Silver and Gold layers inside the browser, without sending the file to any server, with the result in 3D.',
     title: 'Engineering Playground',
-    lead: 'This is the same layered data processing (Medallion architecture) I do on Databricks at work, running here in your browser. A CSV with 1 million trips comes in raw and leaves clean and validated in under a second, and the result becomes a 3D cloud you can rotate and inspect. Processing happens on your computer: the file is not sent to anyone and no server pays for each analysis.',
+    lead: 'This is the same layered data processing (Medallion architecture) I do on Databricks at work, running here in your browser. A CSV with 100,000 trips comes in raw and leaves clean and validated in under a second, and the result becomes a 3D cloud you can rotate and inspect. Processing happens on your computer: the file is not sent to anyone and no server pays for each analysis.',
     engineLabel: 'Engine',
     loading: 'Loading the WebAssembly engine…',
     engineError: 'WebAssembly could not be loaded in this browser.',
@@ -257,14 +257,14 @@ export const en = {
     },
     entry: {
       title: 'Engineering Playground',
-      description: 'An interactive data engineering demo: 1 million rows go through Bronze, Silver and Gold layers right in your browser, with no upload, and become a 3D cloud you can explore.',
+      description: 'An interactive data engineering demo: 100,000 rows go through Bronze, Silver and Gold layers right in your browser, with no upload, and become a 3D cloud you can explore.',
       points: [
-        '1 million rows processed in the browser',
+        '100,000 rows processed in the browser',
         'The same Medallion architecture I use on Databricks',
         'No data leaves your device',
       ],
       cta: 'Open the playground',
-      imageAlt: '3D point cloud rendered in the playground: a sample of 1 million trips by hour, duration and distance, showing the morning and evening traffic peaks.',
+      imageAlt: '3D point cloud rendered in the playground: a sample of 100,000 trips by hour, duration and distance, showing the morning and evening traffic peaks.',
     },
   },
   contact: {

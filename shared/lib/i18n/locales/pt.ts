@@ -174,9 +174,9 @@ export const pt = {
   },
   playground: {
     metaTitle: 'Engineering Playground',
-    metaDescription: 'Uma demonstração do que faço no dia a dia: 1 milhão de linhas limpas e validadas nas camadas Bronze, Silver e Gold dentro do navegador, sem enviar o arquivo a nenhum servidor, com o resultado em 3D.',
+    metaDescription: 'Uma demonstração do que faço no dia a dia: 100 mil linhas limpas e validadas nas camadas Bronze, Silver e Gold dentro do navegador, sem enviar o arquivo a nenhum servidor, com o resultado em 3D.',
     title: 'Engineering Playground',
-    lead: 'É o mesmo tratamento de dados em camadas (arquitetura Medallion) que faço no Databricks no trabalho, rodando aqui no seu navegador. Um CSV com 1 milhão de viagens entra cru, sai limpo e validado em menos de um segundo, e o resultado vira uma nuvem 3D para você girar e inspecionar. O processamento acontece no seu computador: o arquivo não é enviado a ninguém e não existe servidor pagando por cada análise.',
+    lead: 'É o mesmo tratamento de dados em camadas (arquitetura Medallion) que faço no Databricks no trabalho, rodando aqui no seu navegador. Um CSV com 100 mil viagens entra cru, sai limpo e validado em menos de um segundo, e o resultado vira uma nuvem 3D para você girar e inspecionar. O processamento acontece no seu computador: o arquivo não é enviado a ninguém e não existe servidor pagando por cada análise.',
     engineLabel: 'Motor',
     loading: 'Carregando o motor WebAssembly…',
     engineError: 'Não foi possível carregar o WebAssembly neste navegador.',
@@ -257,14 +257,14 @@ export const pt = {
     },
     entry: {
       title: 'Engineering Playground',
-      description: 'Uma demonstração interativa de engenharia de dados: 1 milhão de linhas passam pelas camadas Bronze, Silver e Gold direto no seu navegador, sem upload, e viram uma nuvem 3D que você pode explorar.',
+      description: 'Uma demonstração interativa de engenharia de dados: 100 mil linhas passam pelas camadas Bronze, Silver e Gold direto no seu navegador, sem upload, e viram uma nuvem 3D que você pode explorar.',
       points: [
-        '1 milhão de linhas tratadas no navegador',
+        '100 mil linhas tratadas no navegador',
         'A mesma arquitetura Medallion que uso no Databricks',
         'Nenhum dado sai do seu dispositivo',
       ],
       cta: 'Abrir o playground',
-      imageAlt: 'Nuvem de pontos 3D gerada no playground: amostra de 1 milhão de viagens por hora, duração e distância, com os picos de trânsito da manhã e do fim de tarde.',
+      imageAlt: 'Nuvem de pontos 3D gerada no playground: amostra de 100 mil viagens por hora, duração e distância, com os picos de trânsito da manhã e do fim de tarde.',
     },
   },
   contact: {

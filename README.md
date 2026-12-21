@@ -36,7 +36,7 @@ Each project on the site opens a business view (problem, solution, outcome) and 
 
 - **Project case studies.** Business and technical views for every project, in three languages, with live GitHub star counts read through an hourly cache.
 - **Engineering Playground** (`/playground`):
-  - **Data pipeline.** A one million row CSV, or your own file up to 64 MB, goes through Bronze, Silver and Gold in Rust/WASM. It renders as a 3D point cloud with axis scales, grid walls, floor shadow, point inspection and front, top and side camera views. Nothing leaves the browser.
+  - **Data pipeline.** A 100,000 row CSV, generated in a Web Worker,, or your own file up to 64 MB, goes through Bronze, Silver and Gold in Rust/WASM. It renders as a 3D point cloud with axis scales, grid walls, floor shadow, point inspection and front, top and side camera views. Nothing leaves the browser.
   - **Benchmark.** The same flow field in JavaScript and Rust/WASM, measured live on the visitor's device.
 - **SIMD128.** The engine ships as two builds: `engine.wasm` (scalar) and `engine-simd.wasm`, which processes four particles per instruction. The client loads the SIMD build when `WebAssembly.validate` accepts it, and both produce bit-identical results.
 - **One 3D scene for the whole site.** A fixed WebGL canvas anchors formations to page sections: a particle flow field in the hero, a graph of the production stack, a helix that follows the active role in the experience timeline on large screens, and a background field that tilts and speeds up with scroll. Both particle systems are simulated in Rust/WASM.

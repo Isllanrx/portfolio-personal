@@ -1,11 +1,10 @@
 export const SAMPLE_NAME = 'viagens.csv'
-export const SAMPLE_ROWS = 1_000_000
+export const SAMPLE_ROWS = 100_000
 export const SAMPLE_AXES = ['hora', 'duracao_min', 'distancia_km'] as const
 
 const CITIES = ['Vitória', 'Vila Velha', 'Serra', 'Cariacica', 'Guarapari', 'Viana', 'Fundão', 'Linhares']
 const MALFORMED_RATE = 0.012
 const NULL_RATE = 0.018
-const CHUNK_ROWS = 50_000
 const BYTES_PER_ROW = 64
 const HEADER = 'data;origem;hora;distancia_km;duracao_min;tarifa_brl;passageiros;avaliacao'
 const HOUR_WEIGHTS = [1, 0.6, 0.4, 0.3, 0.4, 0.9, 2.2, 3.6, 3.9, 2.4, 1.8, 1.9, 2.3, 2.1, 1.8, 1.9, 2.4, 3.8, 4.2, 3.1, 2.4, 2, 1.7, 1.3]
@@ -43,9 +42,6 @@ function decimal(value: number, digits: number) {
   return value.toFixed(digits).replace('.', ',')
 }
 
-function yieldToMain() {
-  return new Promise<void>((resolve) => setTimeout(resolve, 0))
-}
 
 function sampleRow(next: () => number, start: number) {
   const day = new Date(start + Math.floor(next() * 335) * 86_400_000).toISOString().slice(0, 10)
@@ -76,22 +72,13 @@ function sampleRow(next: () => number, start: number) {
   ].join(';')
 }
 
-export async function buildSampleDataset(): Promise<Uint8Array> {
+export function generateSample(): Uint8Array {
   const next = random(20261219)
   const start = Date.UTC(2026, 0, 1)
-  const encoder = new TextEncoder()
-  const buffer = new Uint8Array(HEADER.length + SAMPLE_ROWS * BYTES_PER_ROW)
-  let offset = encoder.encodeInto(HEADER, buffer).written
-
-  for (let first = 0; first < SAMPLE_ROWS; first += CHUNK_ROWS) {
-    const last = Math.min(SAMPLE_ROWS, first + CHUNK_ROWS)
-    const rows: string[] = []
-    for (let row = first; row < last; row++) {
-      rows.push(sampleRow(next, start))
-    }
-    offset += encoder.encodeInto(`\n${rows.join('\n')}`, buffer.subarray(offset)).written
-    await yieldToMain()
+  const rows: string[] = [HEADER]
+  for (let row = 0; row < SAMPLE_ROWS; row++) {
+    rows.push(sampleRow(next, start))
   }
-
-  return buffer.subarray(0, offset)
+  const buffer = new Uint8Array(HEADER.length + SAMPLE_ROWS * BYTES_PER_ROW)
+  return buffer.subarray(0, new TextEncoder().encodeInto(rows.join('\n'), buffer).written)
 }

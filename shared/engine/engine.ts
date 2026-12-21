@@ -46,6 +46,10 @@ async function compileEngine() {
   if (!response.ok) {
     throw new Error(`${url} responded ${response.status}`)
   }
+  const bytes = Number(response.headers.get('content-length')) || 0
+  if (WebAssembly.compileStreaming && response.headers.get('content-type')?.startsWith('application/wasm')) {
+    return { module: await WebAssembly.compileStreaming(response), bytes, simd }
+  }
   const buffer = await response.arrayBuffer()
   return { module: await WebAssembly.compile(buffer), bytes: buffer.byteLength, simd }
 }

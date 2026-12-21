@@ -174,9 +174,9 @@ export const es = {
   },
   playground: {
     metaTitle: 'Engineering Playground',
-    metaDescription: 'Una demostración de mi trabajo diario: 1 millón de filas limpiadas y validadas en las capas Bronze, Silver y Gold dentro del navegador, sin enviar el archivo a ningún servidor, con el resultado en 3D.',
+    metaDescription: 'Una demostración de mi trabajo diario: 100 mil filas limpiadas y validadas en las capas Bronze, Silver y Gold dentro del navegador, sin enviar el archivo a ningún servidor, con el resultado en 3D.',
     title: 'Engineering Playground',
-    lead: 'Es el mismo tratamiento de datos por capas (arquitectura Medallion) que hago en Databricks en el trabajo, corriendo aquí en tu navegador. Un CSV con 1 millón de viajes entra en bruto y sale limpio y validado en menos de un segundo, y el resultado se convierte en una nube 3D que puedes girar e inspeccionar. El procesamiento ocurre en tu computadora: el archivo no se envía a nadie y ningún servidor paga por cada análisis.',
+    lead: 'Es el mismo tratamiento de datos por capas (arquitectura Medallion) que hago en Databricks en el trabajo, corriendo aquí en tu navegador. Un CSV con 100 mil viajes entra en bruto y sale limpio y validado en menos de un segundo, y el resultado se convierte en una nube 3D que puedes girar e inspeccionar. El procesamiento ocurre en tu computadora: el archivo no se envía a nadie y ningún servidor paga por cada análisis.',
     engineLabel: 'Motor',
     loading: 'Cargando el motor WebAssembly…',
     engineError: 'No fue posible cargar WebAssembly en este navegador.',
@@ -257,14 +257,14 @@ export const es = {
     },
     entry: {
       title: 'Engineering Playground',
-      description: 'Una demostración interactiva de ingeniería de datos: 1 millón de filas pasan por las capas Bronze, Silver y Gold directo en tu navegador, sin subir nada, y se convierten en una nube 3D que puedes explorar.',
+      description: 'Una demostración interactiva de ingeniería de datos: 100 mil filas pasan por las capas Bronze, Silver y Gold directo en tu navegador, sin subir nada, y se convierten en una nube 3D que puedes explorar.',
       points: [
-        '1 millón de filas procesadas en el navegador',
+        '100 mil filas procesadas en el navegador',
         'La misma arquitectura Medallion que uso en Databricks',
         'Ningún dato sale de tu dispositivo',
       ],
       cta: 'Abrir el playground',
-      imageAlt: 'Nube de puntos 3D generada en el playground: muestra de 1 millón de viajes por hora, duración y distancia, con los picos de tráfico de la mañana y de la tarde.',
+      imageAlt: 'Nube de puntos 3D generada en el playground: muestra de 100 mil viajes por hora, duración y distancia, con los picos de tráfico de la mañana y de la tarde.',
     },
   },
   contact: {
