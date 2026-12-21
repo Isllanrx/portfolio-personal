@@ -5,7 +5,6 @@ import { ThemeProvider } from '@/shared/theme-provider'
 import { MotionProvider } from '@/shared/ui/motion-provider'
 import { CustomCursor } from '@/shared/ui/custom-cursor'
 import { SceneRoot } from '@/features/scene/scene-root'
-import Script from 'next/script'
 import './globals.css'
 
 const inter = Inter({
@@ -26,6 +25,8 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://isllan.dev'),
 }
 
+const THEME_INIT = `try{var t=localStorage.getItem('theme')||'dark';if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.classList.add(t);localStorage.getItem('theme')||localStorage.setItem('theme','dark')}catch(e){}`
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
@@ -33,15 +34,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${inter.variable} ${jetbrainsMono.variable} bg-background`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+      </head>
       <body
         className="font-sans antialiased selection:bg-primary/30 selection:text-foreground"
         suppressHydrationWarning
       >
-        <Script
-          id="theme-strategy"
-          src="/scripts/theme-init.js"
-          strategy="beforeInteractive"
-        />
         <ThemeProvider defaultTheme="dark">
           <MotionProvider>
             <SceneRoot />
