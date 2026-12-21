@@ -33,6 +33,12 @@ const WARP_GAIN = 0.0035
 const MAX_WARP = 4
 const SPIN = 0.035
 const WARMUP_PER_FRAME = 12
+const SLOW_FRAME_MS = 20
+const QUALITY_STEP = 0.8
+const MIN_QUALITY = 0.45
+const START_QUALITY = 0.6
+const FAST_FRAME_MS = 7
+const FAST_FRAMES_TO_UPGRADE = 60
 const LIGHT_OPACITY = 1.35
 const BLOOM = [
   { divisor: 4, alpha: 0.35 },
@@ -83,6 +89,8 @@ export function createCpuScene(canvas: HTMLCanvasElement, options: CpuSceneOptio
   let width = 0
   let height = 0
   let ratio = 1
+  let quality = START_QUALITY
+  let fastFrames = 0
   let ready = false
   let image: ImageData | null = null
   let theme = { near: 0, far: 0, dark: true, backdrop: '' }
@@ -115,7 +123,7 @@ export function createCpuScene(canvas: HTMLCanvasElement, options: CpuSceneOptio
     const cssHeight = Math.max(window.innerHeight, 1)
     const preferred = Math.min(window.devicePixelRatio || 1, compact ? 1.5 : 1.75)
     const budget = Math.min(PIXEL_BUDGET, exports.raster_max_pixels())
-    ratio = Math.min(preferred, Math.sqrt(budget / (cssWidth * cssHeight)))
+    ratio = Math.min(preferred, Math.sqrt(budget / (cssWidth * cssHeight))) * quality
     width = Math.max(1, Math.round(cssWidth * ratio))
     height = Math.max(1, Math.round(cssHeight * ratio))
     ready = exports.raster_resize(width, height) === 1
@@ -165,9 +173,11 @@ export function createCpuScene(canvas: HTMLCanvasElement, options: CpuSceneOptio
 
   function bloom() {
     view.globalCompositeOperation = 'lighter'
+    let source: HTMLCanvasElement = frame
     for (const glow of glows) {
       glow.context.clearRect(0, 0, glow.surface.width, glow.surface.height)
-      glow.context.drawImage(frame, 0, 0, glow.surface.width, glow.surface.height)
+      glow.context.drawImage(source, 0, 0, glow.surface.width, glow.surface.height)
+      source = glow.surface
       view.globalAlpha = glow.alpha
       view.drawImage(glow.surface, 0, 0, width, height)
     }
@@ -184,11 +194,10 @@ export function createCpuScene(canvas: HTMLCanvasElement, options: CpuSceneOptio
     return layer.warmup === 0
   }
 
-  function render(dt: number) {
-    if (!ready) return
+  function render(dt: number): boolean {
+    if (!ready) return false
     if (!warm(drift) || !warm(hero)) {
-      if (!animate) render(dt)
-      return
+      return animate ? false : render(dt)
     }
     elapsed += dt
     pointer.active += (pointer.target - pointer.active) * Math.min(1, dt * 4)
@@ -239,6 +248,7 @@ export function createCpuScene(canvas: HTMLCanvasElement, options: CpuSceneOptio
       view.clearRect(0, 0, width, height)
       view.drawImage(frame, 0, 0)
     }
+    return true
   }
 
   function tick(now: number) {
@@ -249,8 +259,19 @@ export function createCpuScene(canvas: HTMLCanvasElement, options: CpuSceneOptio
     const dt = last === 0 ? MIN_FRAME_MS / 1000 : Math.min((now - last) / 1000, MAX_DT)
     last = now
     const started = performance.now()
-    render(dt)
+    if (!render(dt)) {
+      return
+    }
     const cost = performance.now() - started
+    if (cost > SLOW_FRAME_MS && quality > MIN_QUALITY) {
+      quality = Math.max(MIN_QUALITY, quality * QUALITY_STEP)
+      fastFrames = 0
+      resize()
+    } else if (cost < FAST_FRAME_MS && quality < 1 && ++fastFrames >= FAST_FRAMES_TO_UPGRADE) {
+      quality = Math.min(1, quality / QUALITY_STEP)
+      fastFrames = 0
+      resize()
+    }
     frameBudget = Math.min(MAX_FRAME_MS, Math.max(MIN_FRAME_MS, frameBudget * 0.9 + cost * 2 * 0.1))
   }
 
