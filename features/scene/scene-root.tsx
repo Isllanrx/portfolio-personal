@@ -31,11 +31,11 @@ export function SceneRoot() {
     let disposed = false
 
     const start = async () => {
-      const [{ supportsWebGL }, { createSiteScene }] = await Promise.all([
+      const [{ supportsAcceleratedWebGL }, { createSiteScene }] = await Promise.all([
         import('@/shared/three/webgl'),
         import('./site-scene'),
       ])
-      if (disposed || !supportsWebGL()) {
+      if (disposed || !supportsAcceleratedWebGL()) {
         return
       }
       const engine = await import('@/shared/engine/engine')

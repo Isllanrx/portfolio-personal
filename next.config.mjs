@@ -9,6 +9,7 @@ const nextConfig = {
   },
   experimental: {
     optimizePackageImports: ['lucide-react', 'framer-motion'],
+    inlineCss: true,
   },
   images: {
     formats: ['image/avif', 'image/webp'],
