@@ -1,5 +1,7 @@
 # Isllan Toso Pereira | Python Backend Developer · Data Engineering
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
 Source code of [isllan.dev](https://isllan.dev), the portfolio of **Isllan Toso Pereira**, a Python backend developer based in Vitória, Espírito Santo, Brazil, open to full-time (CLT) or contract (PJ) roles in backend, data and automation.
 
 > Desenvolvedor backend Python em Vitória (ES): APIs, pipelines de dados e automação de processos. Portfólio em português, inglês e espanhol em [isllan.dev](https://isllan.dev).
@@ -105,4 +107,4 @@ node scripts/build-wasm.mjs
 
 ## License
 
-MIT © Isllan Toso Pereira
+[MITNC-1.0](LICENSE) © Isllan Toso Pereira
