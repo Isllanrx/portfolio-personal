@@ -5,9 +5,6 @@ const AI_CRAWLERS = [
   'GPTBot',
   'OAI-SearchBot',
   'ChatGPT-User',
-  'ClaudeBot',
-  'Claude-SearchBot',
-  'Claude-User',
   'PerplexityBot',
   'Perplexity-User',
   'Google-Extended',
@@ -20,11 +17,20 @@ const AI_CRAWLERS = [
   'CCBot',
 ]
 
+const EXCLUDED_CRAWLERS = [
+  'ClaudeBot',
+  'Claude-Web',
+  'Claude-User',
+  'Claude-SearchBot',
+  'anthropic-ai',
+]
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       { userAgent: '*', allow: '/', disallow: ['/api/'] },
       { userAgent: AI_CRAWLERS, allow: '/' },
+      { userAgent: EXCLUDED_CRAWLERS, disallow: '/' },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,
