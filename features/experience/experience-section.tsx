@@ -59,7 +59,7 @@ export function ExperienceSection({ dict: t }: { dict: Dictionary }) {
           <div
             data-scene-stage="experience"
             aria-hidden="true"
-            className="h-[360px] w-full lg:sticky lg:top-24 lg:h-[70vh] lg:self-start"
+            className="hidden w-full lg:sticky lg:top-24 lg:block lg:h-[70vh] lg:self-start"
           />
 
           <div className="space-y-8">
@@ -76,7 +76,7 @@ export function ExperienceSection({ dict: t }: { dict: Dictionary }) {
                   {group.roles.length === 1 ? (
                     <>
                       <header className="flex flex-col mb-2 lg:mb-3">
-                        <span className="text-[10px] font-bold text-primary uppercase tracking-widest mb-0.5">
+                        <span className="text-[11px] font-bold text-primary uppercase tracking-widest mb-0.5">
                           {group.roles[0].period}
                         </span>
                         <h3 className="text-lg lg:text-xl font-bold tracking-tight">{group.roles[0].title}</h3>
@@ -96,7 +96,7 @@ export function ExperienceSection({ dict: t }: { dict: Dictionary }) {
                       <ol className="space-y-6 border-l border-border pl-5">
                         {group.roles.map((role) => (
                           <li key={role.title}>
-                            <span className="text-[10px] font-bold text-primary uppercase tracking-widest">
+                            <span className="text-[11px] font-bold text-primary uppercase tracking-widest">
                               {role.period}
                             </span>
                             <h4 className="text-base font-bold tracking-tight">{role.title}</h4>
@@ -114,12 +114,12 @@ export function ExperienceSection({ dict: t }: { dict: Dictionary }) {
             <aside className="p-6 rounded-2xl bg-card/60 border border-border">
               <div className="flex items-center gap-2 mb-6">
                 <GraduationCap className="w-5 h-5 text-primary" aria-hidden="true" />
-                <h3 className="font-bold uppercase text-[10px] tracking-[0.2em]">{t.experience.education.title}</h3>
+                <h3 className="font-bold uppercase text-[11px] tracking-[0.2em]">{t.experience.education.title}</h3>
               </div>
               <ul className="space-y-6">
                 {t.experience.education.items.map((item) => (
                   <li key={item.institution}>
-                    <div className="text-[10px] font-bold text-primary uppercase mb-1">{item.period}</div>
+                    <div className="text-[11px] font-bold text-primary uppercase mb-1">{item.period}</div>
                     <h4 className="text-sm font-bold leading-snug">{item.institution}</h4>
                     <div className="text-xs text-muted-foreground">{item.degree}</div>
                     {item.detail ? <div className="mt-1 text-xs text-muted-foreground">{item.detail}</div> : null}

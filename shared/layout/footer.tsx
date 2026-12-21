@@ -49,7 +49,7 @@ export function Footer({ dict: t }: { dict: Dictionary }) {
             </a>
           </div>
 
-          <div className="text-[10px] uppercase font-bold tracking-widest text-muted-foreground">
+          <div className="text-[11px] uppercase font-bold tracking-widest text-muted-foreground">
             © {currentYear} {t.footer.rights}
           </div>
         </div>

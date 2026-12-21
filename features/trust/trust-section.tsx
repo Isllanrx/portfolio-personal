@@ -44,7 +44,7 @@ export function TrustSection({ dict: t }: { dict: Dictionary }) {
                   <metric.icon className="w-4 h-4 text-primary" aria-hidden="true" />
                 </div>
                 <div className="text-lg lg:text-xl font-bold tracking-tighter tabular-nums group-hover:text-primary transition-colors">{metric.value}</div>
-                <div className="text-[8px] lg:text-[9px] font-bold text-muted-foreground uppercase tracking-widest leading-tight mt-0.5">{metric.label}</div>
+                <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest leading-tight mt-0.5">{metric.label}</div>
               </div>
             ))}
           </div>

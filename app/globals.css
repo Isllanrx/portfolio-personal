@@ -146,6 +146,12 @@
     @apply text-foreground;
   }
 
+  p,
+  dd,
+  li {
+    text-wrap: pretty;
+  }
+
   body::after {
     content: '';
     position: fixed;
